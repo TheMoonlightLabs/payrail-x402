@@ -37,18 +37,44 @@ export function isSafePublicUrl(rawUrl) {
   try {
     const u = new URL(rawUrl);
     if (u.protocol !== "https:" && u.protocol !== "http:") return false;
-    const host = u.hostname.toLowerCase();
+    let host = u.hostname.toLowerCase();
+    // Strip IPv6 brackets for uniform inspection
+    const isBracketedV6 = host.startsWith("[") && host.endsWith("]");
+    if (isBracketedV6) {
+      host = host.slice(1, -1);
+      // Block all loopback, link-local, unique-local, unspecified, and IPv4-mapped IPv6
+      if (
+        host === "::" ||
+        host === "::1" ||
+        host.startsWith("0:0:0:0:0:0:0:") ||
+        host.startsWith("fe80:") ||
+        host.startsWith("fc") ||
+        host.startsWith("fd") ||
+        host.startsWith("::ffff:") ||
+        host.includes(".")
+      ) {
+        return false;
+      }
+      // Block raw IPv6 literals entirely unless explicitly public global unicast (2000::/3)
+      if (!/^[23][0-9a-f]{3}:/i.test(host)) return false;
+      return true;
+    }
     if (
       host === "localhost" ||
       host === "127.0.0.1" ||
-      host === "::1" ||
       host === "0.0.0.0" ||
       host.endsWith(".local") ||
       host.endsWith(".internal") ||
+      host.endsWith(".localhost") ||
+      /^127\./.test(host) ||
+      /^0\./.test(host) ||
       /^10\./.test(host) ||
+      /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(host) ||
       /^192\.168\./.test(host) ||
       /^169\.254\./.test(host) ||
-      /^172\.(1[6-9]|2\d|3[0-1])\./.test(host)
+      /^172\.(1[6-9]|2\d|3[0-1])\./.test(host) ||
+      /^\d+$/.test(host) ||
+      /^0x[0-9a-f]+$/i.test(host)
     ) {
       return false;
     }
