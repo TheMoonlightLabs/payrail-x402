@@ -143,16 +143,21 @@ describe("Cloudflare Worker HTTP routes", () => {
     assert.equal(body.sandbox, true);
   });
 
-  it("blocks private/LAN SSRF URLs in POST /v1/probe", async () => {
+  it("blocks private/LAN and IPv6 SSRF URLs in POST /v1/probe", async () => {
     assert.equal(isSafePublicUrl("http://127.0.0.1:8080/health"), false);
     assert.equal(isSafePublicUrl("http://169.254.169.254/latest/meta-data"), false);
+    assert.equal(isSafePublicUrl("http://[::1]:8080/health"), false);
+    assert.equal(isSafePublicUrl("http://[::ffff:127.0.0.1]/health"), false);
+    assert.equal(isSafePublicUrl("http://[fe80::1]/health"), false);
+    assert.equal(isSafePublicUrl("http://[fd00::1]/health"), false);
+    assert.equal(isSafePublicUrl("http://2130706433/health"), false);
     assert.equal(isSafePublicUrl("https://example.com/api"), true);
 
     const res = await handleRequest(
       new Request("https://payrail.example/v1/probe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url: "http://127.0.0.1:8080/secret" }),
+        body: JSON.stringify({ url: "http://[::1]:8080/secret" }),
       })
     );
     assert.equal(res.status, 400);
