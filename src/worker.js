@@ -100,7 +100,7 @@ export async function handleRequest(request, env = {}, fetchImpl = fetch) {
     return jsonResponse({
       ok: true,
       service: "payrail-x402",
-      version: "1.2.0",
+      version: "1.2.3",
       rails: ["x402-v2", "stripe-metered"],
       network,
       facilitator,
