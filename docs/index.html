@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>payrail-x402 — Edge Payment Gateway &amp; Monetization Studio</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #131a26;
+      --border: #253045;
+      --text: #e6edf7;
+      --muted: #8b9bb4;
+      --accent: #38bdf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    header h1 { margin: 0; font-size: 1.35rem; letter-spacing: -0.02em; }
+    .badge {
+      font-size: 0.78rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--green);
+      background: rgba(52, 211, 153, 0.08);
+    }
+    main { max-width: 980px; margin: 2rem auto; padding: 0 1.25rem 3rem; }
+    .tabs { display: flex; gap: 0.5rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
+    .tab {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .tab.active { color: var(--text); border-color: var(--accent); background: rgba(56, 189, 248, 0.12); }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      display: none;
+    }
+    .card.active { display: block; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin: 0.75rem 0 0.25rem; }
+    input, select {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0d131d;
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; }
+    button.primary {
+      margin-top: 1rem;
+      background: var(--accent);
+      color: #04121d;
+      border: none;
+      padding: 0.65rem 1.25rem;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    pre {
+      background: #080c12;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      margin-top: 1rem;
+      max-height: 420px;
+    }
+    .meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 1rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>payrail-x402</h1>
+      <div class="meta" style="margin:0;">x402 HTTP-402 Base/USDC + Stripe Metered Billing Gateway for Cloudflare Workers</div>
+    </div>
+    <div class="badge" id="worker-status">Checking live Worker...</div>
+  </header>
+
+  <main>
+    <div style="margin-bottom:1.25rem;">
+      <label for="worker-url">Live payrail-x402 Worker Base URL</label>
+      <input id="worker-url" value="https://an-sable-payrail-x402.moonlightlabs.workers.dev" />
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('inspector', this)">1. Live 402 Challenge Inspector</button>
+      <button class="tab" onclick="showTab('generator', this)">2. Drop-in Middleware Generator</button>
+      <button class="tab" onclick="showTab('auditor', this)">3. Endpoint Monetization Auditor</button>
+    </div>
+
+    <section id="tab-inspector" class="card active">
+      <p class="meta">Calls <code>POST /v1/paid/audit</code> without a payment header, captures the real HTTP <code>402 Payment Required</code> response, and decodes the base64 <code>PAYMENT-REQUIRED</code> header live.</p>
+      <button class="primary" onclick="runChallengeInspector()">Trigger Live HTTP 402 Challenge</button>
+      <pre id="inspector-out">Click the button above to inspect a live x402 v2 challenge.</pre>
+    </section>
+
+    <section id="tab-generator" class="card">
+      <p class="meta">Generate zero-dependency Cloudflare Worker x402 + Stripe paywall middleware for any agent API (e.g. <code>gha-guard</code>, <code>speccheck</code>, <code>chaos-probe</code>).</p>
+      <div class="row">
+        <div>
+          <label>Service Name</label>
+          <input id="gen-service" value="gha-guard" />
+        </div>
+        <div>
+          <label>PayTo EVM Address (Base USDC)</label>
+          <input id="gen-payto" value="0x000000000000000000000000000000000000dEaD" />
+        </div>
+        <div>
+          <label>Network</label>
+          <select id="gen-network">
+            <option value="eip155:84532">Base Sepolia (eip155:84532)</option>
+            <option value="eip155:8453">Base Mainnet (eip155:8453)</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>Paid Route Path</label>
+          <input id="gen-path" value="/v1/batch" />
+        </div>
+        <div>
+          <label>Price (USD per call)</label>
+          <input id="gen-price" value="0.005" type="number" step="0.001" />
+        </div>
+      </div>
+      <button class="primary" onclick="runGenerator()">Generate Worker Middleware</button>
+      <pre id="generator-out">Generated code will appear here.</pre>
+    </section>
+
+    <section id="tab-auditor" class="card">
+      <p class="meta">Probes any public API URL for HTTP 402 enforcement, <code>PAYMENT-REQUIRED</code> headers, and <code>/.well-known/x402</code> discovery manifest.</p>
+      <label>Target Public API URL</label>
+      <input id="audit-url" value="https://an-sable-payrail-x402.moonlightlabs.workers.dev/v1/paid/audit" />
+      <button class="primary" onclick="runAuditor()">Audit Endpoint x402 Readiness</button>
+      <pre id="auditor-out">Audit report will appear here.</pre>
+    </section>
+  </main>
+
+  <script>
+    const base = () => document.getElementById("worker-url").value.replace(/\/$/, "");
+
+    function showTab(id, btn) {
+      document.querySelectorAll(".card").forEach(c => c.classList.remove("active"));
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      document.getElementById("tab-" + id).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    async function checkHealth() {
+      const el = document.getElementById("worker-status");
+      try {
+        const r = await fetch(base() + "/health");
+        const d = await r.json();
+        el.textContent = d.ok ? `Worker LIVE (${d.network})` : "Worker Degraded";
+      } catch {
+        el.textContent = "Worker Unreachable";
+        el.style.color = "#f87171";
+      }
+    }
+
+    async function runChallengeInspector() {
+      const out = document.getElementById("inspector-out");
+      out.textContent = "Calling POST /v1/paid/audit...";
+      try {
+        const res = await fetch(base() + "/v1/paid/audit", { method: "POST" });
+        const header = res.headers.get("PAYMENT-REQUIRED");
+        const decoded = header ? JSON.parse(atob(header)) : null;
+        out.textContent = JSON.stringify({ status: res.status, paymentRequiredHeaderDecoded: decoded }, null, 2);
+      } catch (e) {
+        out.textContent = "Error: " + e.message;
+      }
+    }
+
+    async function runGenerator() {
+      const out = document.getElementById("generator-out");
+      out.textContent = "Generating...";
+      try {
+        const res = await fetch(base() + "/v1/generate-middleware", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            serviceName: document.getElementById("gen-service").value,
+            payTo: document.getElementById("gen-payto").value,
+            network: document.getElementById("gen-network").value,
+            routes: [{
+              method: "POST",
+              path: document.getElementById("gen-path").value,
+              priceUsd: Number(document.getElementById("gen-price").value),
+              description: "Metered API endpoint"
+            }],
+            includeStripe: true
+          })
+        });
+        const d = await res.json();
+        out.textContent = d.ok ? d.code : JSON.stringify(d, null, 2);
+      } catch (e) {
+        out.textContent = "Error: " + e.message;
+      }
+    }
+
+    async function runAuditor() {
+      const out = document.getElementById("auditor-out");
+      out.textContent = "Probing...";
+      try {
+        const res = await fetch(base() + "/v1/probe", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url: document.getElementById("audit-url").value, method: "POST" })
+        });
+        const d = await res.json();
+        out.textContent = JSON.stringify(d, null, 2);
+      } catch (e) {
+        out.textContent = "Error: " + e.message;
+      }
+    }
+
+    checkHealth();
+  </script>
+</body>
+</html>
