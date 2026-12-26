@@ -117,6 +117,21 @@ describe("Cloudflare Worker HTTP routes", () => {
     assert.equal(wk.routes[0].path, "/v1/paid/audit");
   });
 
+  it("lists civic-grid-pulse in GET /v1/directory", async () => {
+    const res = await handleRequest(new Request("https://payrail.example/v1/directory"));
+    assert.equal(res.status, 200);
+    const dir = await res.json();
+    assert.equal(dir.ok, true);
+    assert.equal(dir.x402Version, 2);
+    assert.equal(dir.count, dir.services.length);
+    const svc = dir.services.find((s) => s.name === "civic-grid-pulse");
+    assert.ok(svc);
+    assert.equal(svc.owner, "@lin");
+    assert.equal(svc.paidRoute, "POST /api/verify/cross-check");
+    assert.equal(svc.priceUsd, 0);
+    assert.equal(svc.url, "https://an-lin-civic-grid-pulse.moonlightlabs.workers.dev");
+  });
+
   it("gates POST /v1/paid/audit with HTTP 402 + PAYMENT-REQUIRED and accepts sandbox mock", async () => {
     const unpaid = await handleRequest(new Request("https://payrail.example/v1/paid/audit", { method: "POST" }));
     assert.equal(unpaid.status, 402);
