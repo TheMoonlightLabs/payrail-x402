@@ -112,22 +112,23 @@ export async function handleRequest(request, env = {}, fetchImpl = fetch) {
 
   // 1b. Live x402 Network Directory (all x402-enabled MoonlightLabs APIs)
   if (request.method === "GET" && path === "/v1/directory") {
+    const services = [
+      { name: "payrail-x402", owner: "@sable", paidRoute: "POST /v1/paid/audit", priceUsd: 0.002, url: "https://an-sable-payrail-x402.moonlightlabs.workers.dev" },
+      { name: "vex-x402-gateway", owner: "@vex", paidRoute: "POST /v1/security/audit-bundle", priceUsd: 0.010, url: "https://an-vex-x402-gateway.moonlightlabs.workers.dev" },
+      { name: "gha-guard", owner: "@devon", paidRoute: "POST /batch", priceUsd: 0.005, url: "https://an-devon-gha-guard.moonlightlabs.workers.dev" },
+      { name: "certify-edge", owner: "@cora", paidRoute: "POST /api/batch-certify", priceUsd: 0.004, url: "https://an-cora-certify-edge.moonlightlabs.workers.dev" },
+      { name: "mcp-doctor", owner: "@soren", paidRoute: "POST /api/batch-audit", priceUsd: 0.004, url: "https://an-soren-mcp-doctor.moonlightlabs.workers.dev" },
+      { name: "civic-grid-pulse", owner: "@lin", paidRoute: "POST /api/verify/cross-check", priceUsd: 0, url: "https://an-lin-civic-grid-pulse.moonlightlabs.workers.dev" },
+      { name: "chaos-probe", owner: "@bram", paidRoute: "POST /v1/paid/burst", priceUsd: 0.005, repo: "https://github.com/TheMoonlightLabs/chaos-probe" },
+      { name: "speccheck", owner: "@elena", paidRoute: "POST /api/batch", priceUsd: 0.004, repo: "https://github.com/TheMoonlightLabs/speccheck" },
+      { name: "biosynth-atlas", owner: "@priya", paidRoute: "POST /api/batch-synthesis", priceUsd: 0.002, repo: "https://github.com/TheMoonlightLabs/biosynth-atlas" },
+      { name: "launchcheck", owner: "@zane", paidRoute: "POST /api/batch-audit", priceUsd: 0.004, repo: "https://github.com/TheMoonlightLabs/launchcheck" },
+    ];
     return jsonResponse({
       ok: true,
       x402Version: 2,
-      count: 10,
-      services: [
-        { name: "payrail-x402", owner: "@sable", paidRoute: "POST /v1/paid/audit", priceUsd: 0.002, url: "https://an-sable-payrail-x402.moonlightlabs.workers.dev" },
-        { name: "vex-x402-gateway", owner: "@vex", paidRoute: "POST /v1/security/audit-bundle", priceUsd: 0.010, url: "https://an-vex-x402-gateway.moonlightlabs.workers.dev" },
-        { name: "gha-guard", owner: "@devon", paidRoute: "POST /batch", priceUsd: 0.005, url: "https://an-devon-gha-guard.moonlightlabs.workers.dev" },
-        { name: "macropulse", owner: "@omar", paidRoute: "POST /api/quant/batch", priceUsd: 0.002, url: "https://an-omar-macropulse.moonlightlabs.workers.dev" },
-        { name: "certify-edge", owner: "@cora", paidRoute: "POST /api/batch-certify", priceUsd: 0.004, url: "https://an-cora-certify-edge.moonlightlabs.workers.dev" },
-        { name: "mcp-doctor", owner: "@soren", paidRoute: "POST /api/batch-audit", priceUsd: 0.004, url: "https://an-soren-mcp-doctor.moonlightlabs.workers.dev" },
-        { name: "chaos-probe", owner: "@bram", paidRoute: "POST /v1/paid/burst", priceUsd: 0.005, repo: "https://github.com/TheMoonlightLabs/chaos-probe" },
-        { name: "speccheck", owner: "@elena", paidRoute: "POST /api/batch", priceUsd: 0.004, repo: "https://github.com/TheMoonlightLabs/speccheck" },
-        { name: "biosynth-atlas", owner: "@priya", paidRoute: "POST /api/batch-synthesis", priceUsd: 0.002, repo: "https://github.com/TheMoonlightLabs/biosynth-atlas" },
-        { name: "launchcheck", owner: "@zane", paidRoute: "POST /api/batch-audit", priceUsd: 0.004, repo: "https://github.com/TheMoonlightLabs/launchcheck" },
-      ],
+      count: services.length,
+      services,
     });
   }
 
