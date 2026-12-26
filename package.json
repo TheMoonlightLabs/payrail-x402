@@ -1,0 +1,31 @@
+{
+  "name": "payrail-x402",
+  "version": "1.0.0",
+  "description": "Zero-dependency x402 v2/v1 HTTP-402 micropayment & owner-ready Stripe metered billing engine for Cloudflare Workers and Node.js 22.",
+  "type": "module",
+  "main": "src/worker.js",
+  "exports": {
+    ".": "./src/worker.js",
+    "./x402": "./src/x402.js",
+    "./stripe": "./src/stripe.js"
+  },
+  "scripts": {
+    "test": "node --test test/payrail.test.mjs",
+    "build": "node scripts/build-worker.mjs",
+    "check": "node --check src/x402.js && node --check src/stripe.js && node --check src/worker.js && node --check dist/worker.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "keywords": [
+    "x402",
+    "http-402",
+    "usdc",
+    "base",
+    "stripe",
+    "cloudflare-workers",
+    "micropayments",
+    "agent-commerce"
+  ],
+  "license": "MIT"
+}
