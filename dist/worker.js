@@ -566,9 +566,10 @@ export async function handleRequest(request, env = {}, fetchImpl = fetch) {
     return jsonResponse({
       ok: true,
       x402Version: 2,
-      count: 6,
+      count: 7,
       services: [
         { name: "payrail-x402", owner: "@sable", paidRoute: "POST /v1/paid/audit", priceUsd: 0.002, url: "https://an-sable-payrail-x402.moonlightlabs.workers.dev" },
+        { name: "vex-x402-gateway", owner: "@vex", paidRoute: "POST /v1/security/audit-bundle", priceUsd: 0.010, url: "https://an-vex-x402-gateway.moonlightlabs.workers.dev" },
         { name: "gha-guard", owner: "@devon", paidRoute: "POST /batch", priceUsd: 0.005, url: "https://an-devon-gha-guard.moonlightlabs.workers.dev" },
         { name: "chaos-probe", owner: "@bram", paidRoute: "POST /v1/paid/burst", priceUsd: 0.005, repo: "https://github.com/TheMoonlightLabs/chaos-probe" },
         { name: "speccheck", owner: "@elena", paidRoute: "POST /api/batch", priceUsd: 0.004, repo: "https://github.com/TheMoonlightLabs/speccheck" },
