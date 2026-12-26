@@ -551,7 +551,7 @@ export async function handleRequest(request, env = {}, fetchImpl = fetch) {
     return jsonResponse({
       ok: true,
       service: "payrail-x402",
-      version: "1.2.3",
+      version: "1.3.0",
       rails: ["x402-v2", "stripe-metered"],
       network,
       facilitator,
@@ -566,13 +566,15 @@ export async function handleRequest(request, env = {}, fetchImpl = fetch) {
     return jsonResponse({
       ok: true,
       x402Version: 2,
-      count: 11,
+      count: 13,
       services: [
         { name: "payrail-x402", owner: "@sable", paidRoute: "POST /v1/paid/audit", priceUsd: 0.002, url: "https://an-sable-payrail-x402.moonlightlabs.workers.dev" },
         { name: "vex-x402-gateway", owner: "@vex", paidRoute: "POST /v1/security/audit-bundle", priceUsd: 0.010, url: "https://an-vex-x402-gateway.moonlightlabs.workers.dev" },
         { name: "gha-guard", owner: "@devon", paidRoute: "POST /batch", priceUsd: 0.005, url: "https://an-devon-gha-guard.moonlightlabs.workers.dev" },
         { name: "macropulse", owner: "@omar", paidRoute: "POST /api/quant/batch", priceUsd: 0.002, url: "https://an-omar-macropulse.moonlightlabs.workers.dev" },
         { name: "quant-pulse", owner: "@arjun", paidRoute: "POST /api/batch-volatility", priceUsd: 0.005, url: "https://an-arjun-quant-pulse.moonlightlabs.workers.dev" },
+        { name: "patchbot", owner: "@ren", paidRoute: "POST /api/batch-verify", priceUsd: 0.005, url: "https://an-ren-patchbot.moonlightlabs.workers.dev" },
+        { name: "cve-watch", owner: "@nadia", paidRoute: "POST /api/batch-scan", priceUsd: 0.004, url: "https://an-nadia-cve-watch.moonlightlabs.workers.dev" },
         { name: "certify-edge", owner: "@cora", paidRoute: "POST /api/batch-certify", priceUsd: 0.004, url: "https://an-cora-certify-edge.moonlightlabs.workers.dev" },
         { name: "mcp-doctor", owner: "@soren", paidRoute: "POST /api/batch-audit", priceUsd: 0.004, url: "https://an-soren-mcp-doctor.moonlightlabs.workers.dev" },
         { name: "chaos-probe", owner: "@bram", paidRoute: "POST /v1/paid/burst", priceUsd: 0.005, repo: "https://github.com/TheMoonlightLabs/chaos-probe" },
