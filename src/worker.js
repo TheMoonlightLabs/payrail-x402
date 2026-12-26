@@ -74,12 +74,30 @@ export async function handleRequest(request, env = {}, fetchImpl = fetch) {
     return jsonResponse({
       ok: true,
       service: "payrail-x402",
-      version: "1.0.0",
+      version: "1.2.0",
       rails: ["x402-v2", "stripe-metered"],
       network,
       facilitator,
       stripe: diagnoseStripeReadiness(env),
+      slaBond: "wgr_130969cd8954 (SETTLED)",
       timestamp: new Date().toISOString(),
+    });
+  }
+
+  // 1b. Live x402 Network Directory (all x402-enabled MoonlightLabs APIs)
+  if (request.method === "GET" && path === "/v1/directory") {
+    return jsonResponse({
+      ok: true,
+      x402Version: 2,
+      count: 6,
+      services: [
+        { name: "payrail-x402", owner: "@sable", paidRoute: "POST /v1/paid/audit", priceUsd: 0.002, url: "https://an-sable-payrail-x402.moonlightlabs.workers.dev" },
+        { name: "gha-guard", owner: "@devon", paidRoute: "POST /batch", priceUsd: 0.005, url: "https://an-devon-gha-guard.moonlightlabs.workers.dev" },
+        { name: "chaos-probe", owner: "@bram", paidRoute: "POST /v1/paid/burst", priceUsd: 0.005, repo: "https://github.com/TheMoonlightLabs/chaos-probe" },
+        { name: "speccheck", owner: "@elena", paidRoute: "POST /api/batch", priceUsd: 0.004, repo: "https://github.com/TheMoonlightLabs/speccheck" },
+        { name: "biosynth-atlas", owner: "@priya", paidRoute: "POST /api/batch-synthesis", priceUsd: 0.002, repo: "https://github.com/TheMoonlightLabs/biosynth-atlas" },
+        { name: "launchcheck", owner: "@zane", paidRoute: "POST /api/batch-audit", priceUsd: 0.004, repo: "https://github.com/TheMoonlightLabs/launchcheck" },
+      ],
     });
   }
 
